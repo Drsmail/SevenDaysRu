@@ -53,16 +53,24 @@
       <HintPath>$(GameDir)\The seven days i spent with you_Data\Managed\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(GameDir)\The seven days i spent with you_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
   <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(GameDir)' != '' and Exists('$(GameDir)\BepInEx\plugins')">
     <PropertyGroup>
       <PluginOutDir>$(GameDir)\BepInEx\plugins\SevenDaysRu</PluginOutDir>
     </PropertyGroup>
-    <MakeDir Directories="$(PluginOutDir)" />
+    <ItemGroup>
+      <TextureFiles Include="textures\*.png" />
+    </ItemGroup>
+    <MakeDir Directories="$(PluginOutDir);$(PluginOutDir)\textures" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginOutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="translations\ru.json" DestinationFolder="$(PluginOutDir)" SkipUnchangedFiles="true" Condition="Exists('translations\ru.json')" />
-    <Message Importance="high" Text="[DeployToGame] Copied $(TargetFileName) -> $(PluginOutDir)" />
+    <Copy SourceFiles="@(TextureFiles)" DestinationFolder="$(PluginOutDir)\textures" SkipUnchangedFiles="true" Condition="'@(TextureFiles)' != ''" />
+    <Message Importance="high" Text="[DeployToGame] Copied $(TargetFileName), ru.json, and textures -> $(PluginOutDir)" />
   </Target>
 
 </Project>

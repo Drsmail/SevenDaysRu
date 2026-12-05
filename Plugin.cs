@@ -37,7 +37,8 @@ namespace SevenDaysRu
 
             try
             {
-                string jsonPath = Path.Combine(Path.GetDirectoryName(Info.Location), "ru.json");
+                string pluginDir = Path.GetDirectoryName(Info.Location);
+                string jsonPath = Path.Combine(pluginDir, "ru.json");
                 if (!File.Exists(jsonPath))
                 {
                     Log.LogWarning($"Файл перевода {jsonPath} не найден, завершаю работу.");
@@ -51,6 +52,7 @@ namespace SevenDaysRu
 
                 FontPatch.Init();
                 SelfInsert.Init();
+                TexturePatch.Init(pluginDir);
 
                 var harmony = new Harmony("com.dr_smail.sevendays.ru");
                 harmony.PatchAll();
