@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Launch Game": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\我与你共度的七日\\game\\The seven days i spent with you.exe",
+      "workingDirectory": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\我与你共度的七日\\game"
+    }
+  }
+}
