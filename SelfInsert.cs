@@ -51,7 +51,7 @@ namespace SevenDaysRu
             labelObj.transform.SetParent(canvasObj.transform, false);
 
             var label = labelObj.AddComponent<TextMeshProUGUI>();
-            label.text = "Русификатор v1.0 · Dr_smail";
+            label.text = $"Русификатор v{PluginVersion.Value} · Dr_smail";
             label.fontSize = 22f;
             label.color = new Color(1f, 1f, 1f, 0.7f);
             label.alignment = TextAlignmentOptions.BottomRight;

@@ -1,0 +1,101 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+env:
+  BEPINEX_VERSION: 5.4.23.6
+  UNITY_CORLIBS_VERSION: 2021.3.31
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF#refs/tags/}"
+            SEMVER="${VER#v}"
+          else
+            VER="dev-${GITHUB_SHA::7}"
+            SEMVER="0.0.0"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "semver=${SEMVER}" >> "$GITHUB_OUTPUT"
+          echo "archive=SevenDaysRu_${VER}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Build SevenDaysRu (Release)
+        run: dotnet build SevenDaysRu.csproj -c Release -p:GameDir= -p:Version="${{ steps.version.outputs.semver }}" --nologo
+
+      - name: Download BepInEx and Unity unstripped corlibs
+        run: |
+          mkdir -p downloads stage/unstripped_corlib stage/BepInEx/plugins/SevenDaysRu/textures
+
+          curl -fSL -o downloads/bepinex.zip \
+            "https://github.com/BepInEx/BepInEx/releases/download/v${BEPINEX_VERSION}/BepInEx_win_x64_${BEPINEX_VERSION}.zip"
+          unzip -q downloads/bepinex.zip -d stage
+
+          curl -fSL -o downloads/corlibs.zip \
+            "https://unity.bepinex.dev/corlibs/${UNITY_CORLIBS_VERSION}.zip"
+          unzip -q downloads/corlibs.zip -d stage/unstripped_corlib
+
+      - name: Configure doorstop and assemble plugin files
+        run: |
+          sed -i 's/^dll_search_path_override.*/dll_search_path_override = unstripped_corlib/' stage/doorstop_config.ini
+          grep -q '^dll_search_path_override = unstripped_corlib' stage/doorstop_config.ini
+
+          rm -f stage/changelog.txt
+
+          cp bin/Release/net472/SevenDaysRu.dll stage/BepInEx/plugins/SevenDaysRu/
+          cp translations/ru.json stage/BepInEx/plugins/SevenDaysRu/
+          cp textures/*.png stage/BepInEx/plugins/SevenDaysRu/textures/
+
+      - name: Package release archive & checksums
+        run: |
+          mkdir -p dist
+          (cd stage && zip -qr "../dist/${{ steps.version.outputs.archive }}" .)
+          (cd dist && sha256sum "${{ steps.version.outputs.archive }}" > SHA256SUMS.txt)
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/${{ steps.version.outputs.archive }}
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SevenDaysRu-${{ steps.version.outputs.version }}
+          path: |
+            dist/${{ steps.version.outputs.archive }}
+            dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" \
+            "dist/${{ steps.version.outputs.archive }}" \
+            "dist/SHA256SUMS.txt" \
+            --title "SevenDaysRu ${{ steps.version.outputs.version }}" \
+            --generate-notes

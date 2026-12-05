@@ -17,26 +17,25 @@
 
 ## Сборка из исходников
 
-Требуется установленная игра (с BepInEx 5) и .NET SDK.
+Требуется только .NET SDK — файлы игры для компиляции не нужны (зависимости подтягиваются из публичных NuGet-источников и минимальных стабов в `stubs/`).
 
-1. Скопируйте шаблоны конфигурации и укажите в них путь к папке `game`:
-   - `Directory.Build.props.example` → `Directory.Build.props`
-   - `Properties/launchSettings.json.example` → `Properties/launchSettings.json`
-2. Соберите проект:
-   ```bash
-   dotnet build -c Release
-   ```
-   При сборке `SevenDaysRu.dll`, `ru.json` и `textures/*.png` автоматически копируются в `$(GameDir)\BepInEx\plugins\SevenDaysRu\`.
+```bash
+dotnet build -c Release
+```
+
+*(Опционально, для автодеплоя в локальную игру и запуска из IDE)*: скопируйте `Directory.Build.props.example` → `Directory.Build.props` и `Properties/launchSettings.json.example` → `Properties/launchSettings.json`, указав путь к папке `game`. Тогда при сборке `SevenDaysRu.dll`, `ru.json` и `textures/*.png` будут автоматически копироваться в `$(GameDir)\BepInEx\plugins\SevenDaysRu\`.
 
 ## Структура проекта
 
-- `Plugin.cs` — точка входа BepInEx
+- `Plugin.cs` — точка входа BepInEx.
 - `FontPatch.cs` — подключение кириллического шрифта.
-- `TexturePatch.cs` — подмена локализованных спрайтов.
+- `TexturePatch.cs` — подмена локализованных спрайтов и кнопок UI.
 - `SelfInsert.cs` — подпись версии русификатора в углу главного меню.
+- `stubs/` — минимальные reference-only стабы типов Unity и игры для чистой сборки в CI.
 - `textures/` — переведённые UI-текстуры (`title_ru.png`, `config_ru.png`, `credits_ru.png`).
 - `translations/` — исходные строки (`source_en_zh.json`), глоссарий (`glossary.md`), перевод (`ru.json`) и таблица для вычитки (`review_ru.tsv`).
 - `scripts/extract_strings.py` — скрипт извлечения строк из бандлов игры.
+- `.github/workflows/release.yml` — облачная сборка релиза (BepInEx + unstripped corlibs + криптографическая аттестация `actions/attest`).
 
 ## Удаление
 

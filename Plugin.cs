@@ -13,7 +13,7 @@ using UnityEngine.Localization.Tables;
 namespace SevenDaysRu
 {
 
-    [BepInPlugin("com.dr_smail.sevendays.ru", "SevenDaysRu", "1.0.0")]
+    [BepInPlugin("com.dr_smail.sevendays.ru", "SevenDaysRu", PluginVersion.Value)]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource Log { get; private set; }
