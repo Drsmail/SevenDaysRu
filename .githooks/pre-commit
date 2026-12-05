@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+# Auto-format C# files staged for commit using dotnet format
+STAGED_CS=$(git diff --cached --name-only --diff-filter=ACM -- '*.cs')
+if [ -n "$STAGED_CS" ]; then
+    echo "[pre-commit] Running dotnet format..."
+    dotnet format SevenDaysRu.csproj --no-restore --include $STAGED_CS --verbosity minimal
+    git add $STAGED_CS
+fi

@@ -1,6 +1,6 @@
 <Project>
-  <PropertyGroup>
-    <!-- Copy this file to Directory.Build.props and set your local Steam game folder -->
-    <GameDir>C:\Program Files (x86)\Steam\steamapps\common\我与你共度的七日\game</GameDir>
-  </PropertyGroup>
+	<PropertyGroup>
+		<!-- Copy this file to Directory.Build.props and set your local Steam game folder -->
+		<GameDir>C:\Program Files (x86)\Steam\steamapps\common\我与你共度的七日\game</GameDir>
+	</PropertyGroup>
 </Project>
