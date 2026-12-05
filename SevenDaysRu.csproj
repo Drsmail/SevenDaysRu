@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
@@ -34,5 +34,15 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(GameDir)' != '' and Exists('$(GameDir)\BepInEx\plugins')">
+    <PropertyGroup>
+      <PluginOutDir>$(GameDir)\BepInEx\plugins\SevenDaysRu</PluginOutDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(PluginOutDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginOutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="translations\ru.json" DestinationFolder="$(PluginOutDir)" SkipUnchangedFiles="true" Condition="Exists('translations\ru.json')" />
+    <Message Importance="high" Text="[DeployToGame] Copied $(TargetFileName) -> $(PluginOutDir)" />
+  </Target>
 
 </Project>

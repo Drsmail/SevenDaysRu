@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Launch Game": {
+      "commandName": "Executable",
+      "executablePath": "$(GameDir)\\The seven days i spent with you.exe",
+      "workingDirectory": "$(GameDir)"
+    }
+  }
+}
