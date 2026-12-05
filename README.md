@@ -1,5 +1,9 @@
 # SevenDaysRu
 
+[![Release](https://img.shields.io/github/v/release/Drsmail/SevenDaysRu?include_prereleases&label=Release&color=ec4899)](https://github.com/Drsmail/SevenDaysRu/releases)
+[![Downloads](https://img.shields.io/github/downloads/Drsmail/SevenDaysRu/total?label=Downloads&color=3b82f6)](https://github.com/Drsmail/SevenDaysRu/releases)
+[![Build](https://github.com/Drsmail/SevenDaysRu/actions/workflows/release.yml/badge.svg)](https://github.com/Drsmail/SevenDaysRu/actions/workflows/release.yml)
+
 Русская локализация для визуальной новеллы **The seven days i spent with you** (`我与你共度的七日`, Steam AppID `3946810`), выполненная в виде мода на **BepInEx 5 + Harmony**.
 
 ## Что переведено
