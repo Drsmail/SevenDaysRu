@@ -4,6 +4,7 @@ using System.IO;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SevenDaysRu
@@ -45,10 +46,36 @@ namespace SevenDaysRu
         };
 
         private static readonly Dictionary<string, Sprite> SpriteCache = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, Texture2D> TextureCache = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
 
         public static void Init(string pluginDir)
         {
             _texturesDir = Path.Combine(pluginDir, "textures");
+            SceneManager.sceneLoaded += (scene, _) =>
+            {
+                if (scene.name == "ClearScene")
+                {
+                    Plugin.SafeRun(ApplyClearSceneSpineTexture);
+                }
+            };
+        }
+
+        private static void ApplyClearSceneSpineTexture()
+        {
+            Texture2D ruAtlas = GetOrLoadTexture("guochang_ru.png");
+            if (ruAtlas == null)
+            {
+                return;
+            }
+
+            foreach (Material mat in Resources.FindObjectsOfTypeAll<Material>())
+            {
+                if (mat != null && mat.mainTexture != null && mat.mainTexture.name == "guochang")
+                {
+                    mat.mainTexture = ruAtlas;
+                    Plugin.Log?.LogInfo("[Texture] Подменён Spine-атлас guochang -> guochang_ru.png");
+                }
+            }
         }
 
         private static void ApplyOverride(OnLangaugeHanddle handler)
@@ -136,9 +163,9 @@ namespace SevenDaysRu
             }
         }
 
-        private static Sprite GetOrLoadSprite(string fileName, Sprite original)
+        private static Texture2D GetOrLoadTexture(string fileName)
         {
-            if (SpriteCache.TryGetValue(fileName, out Sprite cached) && cached != null)
+            if (TextureCache.TryGetValue(fileName, out Texture2D cached) && cached != null)
             {
                 return cached;
             }
@@ -161,6 +188,25 @@ namespace SevenDaysRu
 
             tex.name = Path.GetFileNameWithoutExtension(fileName);
             tex.wrapMode = TextureWrapMode.Clamp;
+            UnityEngine.Object.DontDestroyOnLoad(tex);
+
+            TextureCache[fileName] = tex;
+            Plugin.Log?.LogInfo($"[Texture] Загружена текстура: {fileName} ({tex.width}x{tex.height})");
+            return tex;
+        }
+
+        private static Sprite GetOrLoadSprite(string fileName, Sprite original)
+        {
+            if (SpriteCache.TryGetValue(fileName, out Sprite cached) && cached != null)
+            {
+                return cached;
+            }
+
+            Texture2D tex = GetOrLoadTexture(fileName);
+            if (tex == null)
+            {
+                return null;
+            }
 
             Vector2 pivot = original.rect.width > 0 && original.rect.height > 0
                 ? new Vector2(original.pivot.x / original.rect.width, original.pivot.y / original.rect.height)
@@ -169,11 +215,9 @@ namespace SevenDaysRu
             Sprite sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, original.pixelsPerUnit);
             sprite.name = tex.name;
 
-            UnityEngine.Object.DontDestroyOnLoad(tex);
             UnityEngine.Object.DontDestroyOnLoad(sprite);
 
             SpriteCache[fileName] = sprite;
-            Plugin.Log?.LogInfo($"[Texture] Загружен спрайт: {fileName} ({tex.width}x{tex.height})");
             return sprite;
         }
 
