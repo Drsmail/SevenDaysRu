@@ -1,54 +1,76 @@
-# SevenDaysRu
+<p align="center">
+  <img src="textures/title_ru.png" width="580" alt="SevenDaysRu" />
+</p>
 
-[![Release](https://img.shields.io/github/v/release/Drsmail/SevenDaysRu?include_prereleases&label=Release&color=ec4899)](https://github.com/Drsmail/SevenDaysRu/releases)
-[![Downloads](https://img.shields.io/github/downloads/Drsmail/SevenDaysRu/total?label=Downloads&color=3b82f6)](https://github.com/Drsmail/SevenDaysRu/releases)
-[![Build](https://github.com/Drsmail/SevenDaysRu/actions/workflows/release.yml/badge.svg)](https://github.com/Drsmail/SevenDaysRu/actions/workflows/release.yml)
+<p align="center">
+  <a href="https://github.com/Drsmail/SevenDaysRu/releases"><img src="https://img.shields.io/github/v/release/Drsmail/SevenDaysRu?include_prereleases&label=Release&color=ec4899" alt="Release" /></a>
+  <a href="https://github.com/Drsmail/SevenDaysRu/releases"><img src="https://img.shields.io/github/downloads/Drsmail/SevenDaysRu/total?label=Downloads&color=3b82f6" alt="Downloads" /></a>
+  <a href="https://github.com/Drsmail/SevenDaysRu/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/Drsmail/SevenDaysRu/release.yml?label=Build%20%26%20Release" alt="Build & Release" /></a>
+</p>
 
-Русская локализация для визуальной новеллы **The seven days i spent with you** (`我与你共度的七日`, Steam AppID `3946810`), выполненная в виде мода на **BepInEx 5 + Harmony**.
+<p align="center">
+  Русская локализация для визуальной новеллы <strong>The seven days i spent with you</strong> (<code>我与你共度的七日</code>, Steam AppID <code>3946810</code>) на базе <strong>BepInEx 5 + Harmony</strong>.
+</p>
 
 ## Что переведено
 
-- **Все диалоги в игре** — весь сюжетный текст, выборы и интерфейс.
-- **Некоторые элементы UI, лого игры** — логотип главного меню, кнопки меню, экран настроек и финальные титры.
+| Главное меню | Диалоги |
+| :---: | :---: |
+| ![Главное меню](docs/menu.jpg) | ![Диалоги](docs/dialogue.jpg) |
 
-## Установка (для игроков)
+## Установка
 
-1. Скачайте последний архив `SevenDaysRu_v1.0.zip` на вкладке **Releases**.
+1. Скачайте последний архив `SevenDaysRu_v*.zip` на вкладке [**Releases**](https://github.com/Drsmail/SevenDaysRu/releases).
 2. Откройте папку с игрой в Steam: *ПКМ по игре → Управление → Показать локальные файлы*.
 3. Перейдите в подпапку `game` (где лежит `The seven days i spent with you.exe`).
-4. Распакуйте содержимое архива прямо в папку `game` (с заменой, если спросит).
-5. Запустите игру — русский язык заработает автоматически.
+4. Распакуйте содержимое архива прямо в `game` и запустите игру.
 
-## Сборка из исходников
+> [!IMPORTANT]
+> Распаковывать архив нужно именно в подпапку `game/` (рядом с `.exe`), а не в корневую папку игры.
 
-Требуется только .NET SDK — файлы игры для компиляции не нужны (зависимости подтягиваются из публичных NuGet-источников и минимальных стабов в `stubs/`).
+> [!TIP]
+> Перевод работает при **любом** выбранном языке в настройках игры — ничего переключать не нужно.
+
+<details>
+<summary>Проверка подлинности архива (безопасность)</summary>
+
+Каждый релиз собирается **полностью в облаке GitHub Actions** (`ubuntu-latest`) без ручной упаковки на чьём-либо компьютере:
+- `SevenDaysRu.dll` компилируется напрямую из открытого кода этого репозитория.
+- Зависимости (`BepInEx 5` и `Unity unstripped corlibs`) загружаются напрямую с официальных релизов GitHub и `unity.bepinex.dev`.
+- К каждому релизу прикладывается файл контрольных сумм `SHA256SUMS.txt` и криптографическая подпись **SLSA Build Provenance** от GitHub (`actions/attest`).
+
+Проверить подлинность скачанного архива можно одной командой через [GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify SevenDaysRu_v1.0.0.zip --repo Drsmail/SevenDaysRu
+```
+
+Полный прозрачный лог каждой сборки всегда открыт во вкладке [**Actions**](https://github.com/Drsmail/SevenDaysRu/actions).
+
+</details>
+
+<details>
+<summary>Сборка из исходников</summary>
+
+Сборка на чистом **.NET SDK**:
 
 ```bash
 dotnet build -c Release
 ```
 
-*(Опционально, для автодеплоя в локальную игру и запуска из IDE)*: скопируйте `Directory.Build.props.example` → `Directory.Build.props` и `Properties/launchSettings.json.example` → `Properties/launchSettings.json`, указав путь к папке `game`. Тогда при сборке `SevenDaysRu.dll`, `ru.json` и `textures/*.png` будут автоматически копироваться в `$(GameDir)\BepInEx\plugins\SevenDaysRu\`.
+*(Опционально, для автодеплоя в локальную игру)*: скопируйте `Directory.Build.props.example` → `Directory.Build.props` и `Properties/launchSettings.json.example` → `Properties/launchSettings.json`, указав путь к папке `game`.
 
-## Структура проекта
+</details>
 
-- `Plugin.cs` — точка входа BepInEx.
-- `FontPatch.cs` — подключение кириллического шрифта.
-- `TexturePatch.cs` — подмена локализованных спрайтов и кнопок UI.
-- `SelfInsert.cs` — подпись версии русификатора в углу главного меню.
-- `stubs/` — минимальные reference-only стабы типов Unity и игры для чистой сборки в CI.
-- `textures/` — переведённые UI-текстуры (`title_ru.png`, `config_ru.png`, `credits_ru.png`).
-- `translations/` — исходные строки (`source_en_zh.json`), глоссарий (`glossary.md`), перевод (`ru.json`) и таблица для вычитки (`review_ru.tsv`).
-- `scripts/extract_strings.py` — скрипт извлечения строк из бандлов игры.
-- `.github/workflows/release.yml` — облачная сборка релиза (BepInEx + unstripped corlibs + криптографическая аттестация `actions/attest`).
-
-## Удаление
+<details>
+<summary>Удаление русификатора</summary>
 
 Удалите из папки `game` файлы `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` и папки `BepInEx`, `unstripped_corlib`.
 
-## Обратная связь
-
-Если вы нашли опечатку, баг или кривую вёрстку — откройте Issue в этом репозитории.
+</details>
 
 ---
 
-Перевод и разработка мода: **Dr_smail**
+<p align="center">
+  Нашли опечатку или баг? Откройте <a href="https://github.com/Drsmail/SevenDaysRu/issues"><strong>Issue</strong></a> · Перевод и разработка мода: <strong>Dr_smail</strong>
+</p>
